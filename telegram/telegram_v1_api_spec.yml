@@ -1,0 +1,190 @@
+openapi: 3.0.0
+info:
+  title: Channel Management API
+  version: 1.0.0
+
+paths:
+  /discover_channels:
+    get:
+      summary: Get list of available channels to discover
+      description: Returns an array of channel IDs available for discovery
+      responses:
+        '200':
+          description: Successfully retrieved list of channels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: Unique identifier of the channel
+
+  /subscribe_to_channel:
+    put:
+      summary: Subscribe user to a channel
+      description: Subscribes the current user to the specified channel
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            description: Unique identifier of the current user
+        - name: channel_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            description: Unique identifier of the channel to subscribe to
+      responses:
+        '200':
+          description: Successfully subscribed to the channel
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                    description: Subscription status
+
+  /unsubscribe_from_channel:
+    put:
+      summary: Unsubscribe user from a channel
+      description: Unsubscribes the current user from the specified channel
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            description: Unique identifier of the current user
+        - name: channel_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            description: Unique identifier of the channel to unsubscribe from
+      responses:
+        '200':
+          description: Successfully unsubscribed from the channel
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                    description: Unsubscription status
+
+  /unread_msgs_in_subscribed_channels:
+    get:
+      summary: Get unread messages count in subscribed channels
+      description: Returns information about unread messages in subscribed channels
+      parameters:
+        - name: channel_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+            description: Specific channel ID to check unread messages
+        - name: unread_msg
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            description: Minimum number of unread messages to filter channels
+      responses:
+        '200':
+          description: Successfully retrieved unread messages information
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    channel_id:
+                      type: string
+                      format: uuid
+                      description: Unique identifier of the channel
+                    unread_count:
+                      type: integer
+                      minimum: 0
+                      description: Number of unread messages in the channel
+
+  /comment_channel:
+    put:
+      summary: Add comment to a channel
+      description: Allows users to comment on a specific channel
+      parameters:
+        - name: channel_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            description: Unique identifier of the channel to comment on
+        - name: commentText
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 1000
+            description: Text of the comment
+      responses:
+        '200':
+          description: Successfully added comment to the channel
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                    description: Comment status
+                  comment_id:
+                    type: string
+  /read_msgs_from_channel:
+    get:
+      summary: Read messages from last unread to the latest
+      description: TBD
+      parameters:
+        - name: channel_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+            description: Unique identifier of the channel to comment on
+      responses:
+        '200':
+          description: Successfully added comment to the channel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    msg_id:
+                      type: string
+                      format: uuid
+                      description: Unique identifier of the message
+                    msg_body:
+                      type: string
+                      description: Body of the message

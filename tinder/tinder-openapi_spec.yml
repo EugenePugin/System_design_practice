@@ -1,0 +1,131 @@
+openapi: 3.0.0
+info:
+  title: Tinder App
+  version: 1.0.0
+
+paths:
+  /profiles:
+    get:
+      summary: Retrieve user profiles
+      parameters:
+        - name: gender
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [male, female]
+          description: Filter profiles by gender (optional)
+        - name: age_range
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ['18..23', '24..30', '31..40', '40..60', '60+']
+          description: Age range filter (required)
+        - name: geocode
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Geocode filter (required)
+      responses:
+        '200':
+          description: Successfully retrieved user profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: Unique identifier for the profile
+                    name:
+                      type: string
+                      description: User's name
+                    bio:
+                      type: string
+                      description: User's bio
+                    gender:
+                      type: string
+                      enum: [male, female]
+                      description: User's gender
+        '500':
+          description: Internal service error, try again later
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /assess_candidates:
+    put:
+      summary: Provides assessment for the list of candidates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              maxItems: 10
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: Unique identifier for the candidate
+                  like_dislike:
+                    type: string
+                    enum: [like, dislike]
+                    description: User's assessment of the candidate
+      responses:
+        '200':
+          description: Successfully received the list of candidates assessments
+        '400':
+          description: Invalid request body
+        '422':
+          description: Validation error in the request
+
+  /profileImages:
+    get:
+      summary: Retrieve profile images by IDs
+      description: Returns an array of profile images based on provided IDs
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 10
+            items:
+              type: string
+              format: uuid
+              description: Unique identifier for the profile
+      responses:
+        '200':
+          description: Successfully retrieved profile images
+          content:
+            image/jpeg:
+              schema:
+                type: array
+                minItems: 1
+                maxItems: 10
+                items:
+                  type: string
+                  format: binary
+        '400':
+          description: Invalid or missing IDs
+        '404':
+          description: No profiles found
+        '422':
+          description: Validation error (e.g. more than 10 IDs provided)

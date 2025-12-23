@@ -1,0 +1,382 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36" version="29.2.9" pages="2">
+  <diagram name="Требования и API" id="EUL29FJ1ifc02yTufm-E">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="3300" pageHeight="4681" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="EtxvkcxB0DUbaeihVry4-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Функциональные требования&lt;/h1&gt;&lt;p&gt;Сalculate the best route from A to B, depending on the transportation mode (auto, pedestrian, etc)&lt;br&gt;plus &amp;lt;3 alternative routes.&lt;br&gt;Ability to refresh the selected route with traffic information&lt;br&gt;user experience - web&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Opt: offline mode, mobile&lt;/p&gt;" vertex="1">
+          <mxGeometry height="220" width="610" x="50" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="EtxvkcxB0DUbaeihVry4-2" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Нефункциональные требования&lt;/h1&gt;&lt;p&gt;Latency up to 5s,&lt;br&gt;Availability 99.9%&lt;br&gt;Logs to be kept for 3 years.&lt;br&gt;Geo redundancy&lt;br&gt;API security&lt;br&gt;&lt;br&gt;DAU 100M,&lt;br&gt;avg route distance is 40km, avg routes returned 3&lt;br&gt;avg usage 10 times a day&lt;br&gt;route_refresh is every 3 minutes of the route&lt;br&gt;&amp;nbsp; &amp;nbsp;avg route time is 40 mins, so x13 per route&lt;/p&gt;" vertex="1">
+          <mxGeometry height="220" width="500" x="40" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="EtxvkcxB0DUbaeihVry4-3" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;API&lt;/h1&gt;&lt;p&gt;... /route&lt;br&gt;GET lat, long, transportation_mode&lt;br&gt;&#39;200&#39; array of&amp;nbsp;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;route_id,&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;route_geometry as geojson&amp;nbsp;&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;// assuming 0th is the primary rote&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;... /route_refresh&lt;br&gt;GET route_id&lt;br&gt;&#39;200&#39; traffic data per route_geometry segment&lt;br&gt;&lt;br&gt;.../route_tiles&lt;br&gt;GET geocode&lt;br&gt;&#39;200&#39; route_data&lt;/p&gt;" vertex="1">
+          <mxGeometry height="220" width="610" x="620" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="d9oNNbSAuCXEyxN5wayt-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;&lt;font style=&quot;color: rgb(0, 0, 0);&quot;&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;RPS, throughput&lt;/span&gt;&lt;/font&gt;&lt;/h1&gt;&lt;p&gt;&lt;font style=&quot;color: rgb(0, 0, 0);&quot;&gt;&lt;span style=&quot;background-color: transparent; font-size: 12px;&quot;&gt;RPS read: total from all the endpoints: 60k RPS&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; font-size: 12px;&quot;&gt;Get ../route: 100M DAU * 1.25 peak * 10 /24/3600 = 15k RPS&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; font-size: 12px;&quot;&gt;Get ../route_refresh: 15k*13 = &lt;/span&gt;&lt;span style=&quot;background-color: transparent; font-size: 12px;&quot;&gt;45kRPS&lt;br&gt;Get .../route_tiles: negligible&lt;br&gt;&lt;u&gt;&lt;br&gt;Throughput&lt;/u&gt;&amp;nbsp; total 20Gb per s&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;&lt;font&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;Get ../route: RPS * route_geometry * alternatives_count =&amp;nbsp;&lt;br&gt;&lt;/span&gt;&lt;/font&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;&lt;font&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;&amp;nbsp; &amp;nbsp; = 15k * 5kB * 40 * 3 = &lt;/span&gt;&lt;/font&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;9GB per s&lt;br&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;&lt;font&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;**route_geometry is 5kB per 1 km&lt;br&gt;&lt;/span&gt;&lt;/font&gt;&lt;/span&gt;&lt;span style=&quot;font-size: 12px; background-color: transparent; color: rgba(0, 0, 0, 0);&quot;&gt;&lt;br&gt;Get ../route_refresh: RPS* route_geometry*1.2&amp;nbsp; =&lt;br&gt;&amp;nbsp; &amp;nbsp; = 45k * 5kB * 40 * 1.2 =&amp;nbsp;11Gb per s&lt;br&gt;&lt;br&gt;Get ../route_tiles: negligible&lt;br&gt;&lt;/span&gt;&lt;/font&gt;&lt;/p&gt;&lt;p&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="250" width="610" x="620" y="290" as="geometry" />
+        </mxCell>
+        <UserObject label="openapi: 3.0.3&#xa;info:&#xa;  title: Route API&#xa;  description: API for route planning and traffic data&#xa;  version: 1.0.0&#xa;&#xa;&#xa;servers:&#xa;  - url: https://api.example.com/v1&#xa;&#xa;&#xa;paths:&#xa;  /route:&#xa;    get:&#xa;      summary: Get routes between points&#xa;      parameters:&#xa;        - name: lat&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: number&#xa;            format: double&#xa;          example: 52.5200&#xa;        - name: long&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: number&#xa;            format: double&#xa;          example: 13.4050&#xa;        - name: transportation_mode&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: string&#xa;            enum: [car, bike, walk]&#xa;      responses:&#xa;        &#39;200&#39;:&#xa;          description: Successful response&#xa;          content:&#xa;            application/json:&#xa;              schema:&#xa;                type: array&#xa;                minItems: 0&#xa;                maxItems: 3&#xa;                items:&#xa;                  type: object&#xa;                  properties:&#xa;                    route_id:&#xa;                      type: integer&#xa;                      example: &quot;123&quot;&#xa;                    route_geometry:&#xa;                      $ref: &#39;#/components/schemas/GeoJsonLineString&#39;&#xa;&#xa;&#xa;  /route_refresh:&#xa;    get:&#xa;      summary: Get traffic data for a route&#xa;      parameters:&#xa;        - name: route_id&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: integer&#xa;          example: &quot;123&quot;&#xa;      responses:&#xa;        &#39;200&#39;:&#xa;          description: Successful response&#xa;          content:&#xa;            application/json:&#xa;              schema:&#xa;                $ref: &#39;#/components/schemas/TrafficGeoJson&#39;&#xa;&#xa;&#xa;  /route_tiles:&#xa;    get:&#xa;      summary: Get route tile data&#xa;      parameters:&#xa;        - name: geocode&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: string&#xa;          example: &quot;u33dc&quot;&#xa;      responses:&#xa;        &#39;200&#39;:&#xa;          description: Successful response&#xa;          content:&#xa;            application/json:&#xa;              schema:&#xa;                type: object&#xa;                properties:&#xa;                  route_data:&#xa;                    type: string&#xa;&#xa;&#xa;components:&#xa;  schemas:&#xa;    GeoJsonLineString:&#xa;      type: object&#xa;      properties:&#xa;        type:&#xa;          type: string&#xa;          enum: [LineString]&#xa;        coordinates:&#xa;          type: array&#xa;          items:&#xa;            type: array&#xa;            items:&#xa;              type: number&#xa;            minItems: 2&#xa;            maxItems: 2&#xa;      example:&#xa;        type: &quot;LineString&quot;&#xa;        coordinates: [[13.4050, 52.5200], [13.4100, 52.5250]]&#xa;&#xa;&#xa;    TrafficGeoJson:&#xa;      type: object&#xa;      properties:&#xa;        type:&#xa;          type: string&#xa;          enum: [FeatureCollection]&#xa;        features:&#xa;          type: array&#xa;          items:&#xa;            type: object&#xa;            properties:&#xa;              type:&#xa;                type: string&#xa;                enum: [Feature]&#xa;              geometry:&#xa;                $ref: &#39;#/components/schemas/GeoJsonLineString&#39;&#xa;              properties:&#xa;                type: object&#xa;                properties:&#xa;                  traffic_level:&#xa;                    type: string&#xa;                    enum: [low, moderate, heavy, blocked]&#xa;                  speed_kmh:&#xa;                    type: number" link="openapi: 3.0.3&#xa;info:&#xa;  title: Route API&#xa;  description: API for route planning and traffic data&#xa;  version: 1.0.0&#xa;&#xa;&#xa;servers:&#xa;  - url: https://api.example.com/v1&#xa;&#xa;&#xa;paths:&#xa;  /route:&#xa;    get:&#xa;      summary: Get routes between points&#xa;      parameters:&#xa;        - name: lat&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: number&#xa;            format: double&#xa;          example: 52.5200&#xa;        - name: long&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: number&#xa;            format: double&#xa;          example: 13.4050&#xa;        - name: transportation_mode&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: string&#xa;            enum: [car, bike, walk]&#xa;      responses:&#xa;        &#39;200&#39;:&#xa;          description: Successful response&#xa;          content:&#xa;            application/json:&#xa;              schema:&#xa;                type: array&#xa;                minItems: 0&#xa;                maxItems: 3&#xa;                items:&#xa;                  type: object&#xa;                  properties:&#xa;                    route_id:&#xa;                      type: integer&#xa;                      example: &quot;123&quot;&#xa;                    route_geometry:&#xa;                      $ref: &#39;#/components/schemas/GeoJsonLineString&#39;&#xa;&#xa;&#xa;  /route_refresh:&#xa;    get:&#xa;      summary: Get traffic data for a route&#xa;      parameters:&#xa;        - name: route_id&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: integer&#xa;          example: &quot;123&quot;&#xa;      responses:&#xa;        &#39;200&#39;:&#xa;          description: Successful response&#xa;          content:&#xa;            application/json:&#xa;              schema:&#xa;                $ref: &#39;#/components/schemas/TrafficGeoJson&#39;&#xa;&#xa;&#xa;  /route_tiles:&#xa;    get:&#xa;      summary: Get route tile data&#xa;      parameters:&#xa;        - name: geocode&#xa;          in: query&#xa;          required: true&#xa;          schema:&#xa;            type: string&#xa;          example: &quot;u33dc&quot;&#xa;      responses:&#xa;        &#39;200&#39;:&#xa;          description: Successful response&#xa;          content:&#xa;            application/json:&#xa;              schema:&#xa;                type: object&#xa;                properties:&#xa;                  route_data:&#xa;                    type: string&#xa;&#xa;&#xa;components:&#xa;  schemas:&#xa;    GeoJsonLineString:&#xa;      type: object&#xa;      properties:&#xa;        type:&#xa;          type: string&#xa;          enum: [LineString]&#xa;        coordinates:&#xa;          type: array&#xa;          items:&#xa;            type: array&#xa;            items:&#xa;              type: number&#xa;            minItems: 2&#xa;            maxItems: 2&#xa;      example:&#xa;        type: &quot;LineString&quot;&#xa;        coordinates: [[13.4050, 52.5200], [13.4100, 52.5250]]&#xa;&#xa;&#xa;    TrafficGeoJson:&#xa;      type: object&#xa;      properties:&#xa;        type:&#xa;          type: string&#xa;          enum: [FeatureCollection]&#xa;        features:&#xa;          type: array&#xa;          items:&#xa;            type: object&#xa;            properties:&#xa;              type:&#xa;                type: string&#xa;                enum: [Feature]&#xa;              geometry:&#xa;                $ref: &#39;#/components/schemas/GeoJsonLineString&#39;&#xa;              properties:&#xa;                type: object&#xa;                properties:&#xa;                  traffic_level:&#xa;                    type: string&#xa;                    enum: [low, moderate, heavy, blocked]&#xa;                  speed_kmh:&#xa;                    type: number" id="ZqgKNR2nA62ew5vKDPvM-1">
+          <mxCell parent="1" style="text;whiteSpace=wrap;" vertex="1">
+            <mxGeometry height="2050" width="370" x="770" y="530" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="R4sGFvsORy4QGYA8nIHK" name="Дизайн">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="3300" pageHeight="4681" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object placeholders="1" c4Name="Alice" c4Type="Web user" c4Description="Demands the route from web app" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="yQ2mvR-qP3-BJ3b6F68c-1">
+          <mxCell parent="1" style="html=1;fontSize=11;dashed=0;whiteSpace=wrap;fillColor=#083F75;strokeColor=#06315C;fontColor=#ffffff;shape=mxgraph.c4.person2;align=center;metaEdit=1;points=[[0.5,0,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0]];resizable=0;" vertex="1">
+            <mxGeometry height="180" width="200" x="80" y="540" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="Navigation Backend API backend" c4Type="" c4Application="Supports Navigation API calls processing" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;&lt;div style=&quot;text-align: left&quot;&gt;%c4Name%&lt;/div&gt;&lt;/b&gt;&lt;/font&gt;&lt;div style=&quot;text-align: left&quot;&gt;[%c4Application%]&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-1">
+          <mxCell parent="1" style="rounded=1;fontSize=11;whiteSpace=wrap;html=1;dashed=1;arcSize=20;fillColor=none;strokeColor=#666666;fontColor=#333333;labelBackgroundColor=none;align=left;verticalAlign=bottom;labelBorderColor=none;spacingTop=0;spacing=10;dashPattern=8 4;metaEdit=1;rotatable=0;perimeter=rectanglePerimeter;noLabel=0;labelPadding=0;allowArrows=0;connectable=0;expand=0;recursiveResize=0;editable=1;pointerEvents=0;absoluteArcSize=1;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="1040" width="1080" x="680" y="450" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="Web App &quot;Route Builder&quot;" c4Type="" c4Technology="e.g. React" c4Description="Offers path findings" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-2">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="360" y="480" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-3" edge="1" parent="1" source="yQ2mvR-qP3-BJ3b6F68c-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.009;entryY=0.323;entryDx=0;entryDy=0;entryPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="650" />
+              <mxPoint x="310" y="519" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-7" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="2. point A, B,&lt;br&gt;configure API token, transportation_mode" vertex="1">
+          <mxGeometry relative="1" x="-0.8519" y="-1" as="geometry">
+            <mxPoint x="4" y="-111" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Mapbox admin console" c4Type="" c4Technology="e.g. React" c4Description="Supports user registration, and API tokens management" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-4">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="360" y="680" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-5" edge="1" parent="1" source="yQ2mvR-qP3-BJ3b6F68c-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="680" />
+              <mxPoint x="310" y="740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-6" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1. get API token" vertex="1">
+          <mxGeometry relative="1" x="0.6829" y="-3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Front end" c4Type="" c4Application="Supports direct user experience" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;&lt;div style=&quot;text-align: left&quot;&gt;%c4Name%&lt;/div&gt;&lt;/b&gt;&lt;/font&gt;&lt;div style=&quot;text-align: left&quot;&gt;[%c4Application%]&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-8">
+          <mxCell parent="1" style="rounded=1;fontSize=11;whiteSpace=wrap;html=1;dashed=1;arcSize=20;fillColor=none;strokeColor=#666666;fontColor=#333333;labelBackgroundColor=none;align=left;verticalAlign=bottom;labelBorderColor=none;spacingTop=0;spacing=10;dashPattern=8 4;metaEdit=1;rotatable=0;perimeter=rectanglePerimeter;noLabel=0;labelPadding=0;allowArrows=0;connectable=0;expand=0;recursiveResize=0;editable=1;pointerEvents=0;absoluteArcSize=1;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="700" width="320" x="330" y="450" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-18" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Global load balancer" c4Type="Software System" c4Description="Route the call to the best deployment region" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-9">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#1061B0;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="530" y="230" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="DNS" c4Type="Software System" c4Description="Supports IP lookup" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-10">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#8C8496;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#736782;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="80" y="230" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-11" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.415;entryY=0.985;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.25;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-12" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="3a" vertex="1">
+          <mxGeometry relative="1" x="-0.6905" y="-2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-13" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-14" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-13" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];" value="3. GET /route/a,b,auto&lt;br&gt;4. GET /route_refresh/route_id" vertex="1">
+          <mxGeometry relative="1" x="-0.0917" y="5" as="geometry">
+            <mxPoint x="-75" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-16" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-13" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];" value="DC Europe" vertex="1">
+          <mxGeometry relative="1" x="-0.0917" y="5" as="geometry">
+            <mxPoint x="205" y="69" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-23" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-13" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];" value="- API call validation&lt;br&gt;- rate-limiting" vertex="1">
+          <mxGeometry relative="1" x="-0.0917" y="5" as="geometry">
+            <mxPoint x="425" y="289" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C7usaDHyL-Ghf-tw2xAv-1" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-13" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];" value="DC USE" vertex="1">
+          <mxGeometry relative="1" x="-0.0917" y="5" as="geometry">
+            <mxPoint x="205" y="1159" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-12" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-13" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];" value="&lt;u&gt;Routes:&lt;br&gt;&lt;/u&gt;- route_id&lt;br&gt;- route_geometry" vertex="1">
+          <mxGeometry relative="1" x="-0.0917" y="5" as="geometry">
+            <mxPoint x="785" y="259" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DWqx4CWXiey_Oy0d5J-y-9" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-13" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];" value="DC USE" vertex="1">
+          <mxGeometry relative="1" x="-0.0917" y="5" as="geometry">
+            <mxPoint x="1315" y="59" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Load Balancer" c4Type="Container" c4Technology="e.g. Nginx etc." c4Description="Route the calls to following the load balancing rules" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-17">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="720" y="480" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="API Gateway" c4Type="Container" c4Technology="e.g. NodeJS" c4Description="Route the API calls the appropriate internal services" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-19">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="720" y="680" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-20" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Routing Service" c4Type="Container" c4Technology="C++" c4Description="Calculate the best route and top alternatives" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-24">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="720" y="840" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-25" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="CK_qePAu05A2WwPhwmfs-1" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-25" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="route a,b, tr_mode" vertex="1">
+          <mxGeometry relative="1" x="-0.3357" y="-5" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Maps Data Service" c4Type="Container" c4Technology="data pipelines" c4Description="Prepare map data on regular basis (daily)" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VaaFIBiF5nRZA_HHAroO-26">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="1810" y="1060" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-28" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1950" y="1310" />
+            </Array>
+            <mxPoint x="1950" y="1180" as="sourcePoint" />
+            <mxPoint x="1950" y="1310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VaaFIBiF5nRZA_HHAroO-29" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-28" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="regular download of fresh map data" vertex="1">
+          <mxGeometry relative="1" x="-0.7542" y="-5" as="geometry">
+            <mxPoint x="-875" y="-177" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="CK_qePAu05A2WwPhwmfs-3" connectable="0" parent="VaaFIBiF5nRZA_HHAroO-28" style="edgeLabel;html=1;align=left;verticalAlign=middle;resizable=0;points=[];" value="tiles by geocode" vertex="1">
+          <mxGeometry relative="1" x="-0.7542" y="-5" as="geometry">
+            <mxPoint x="-1205" y="-137" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Traffic Routing Annotation Service" c4Type="Container" c4Technology="NodeJS" c4Description="Annotate the route geometry with the traffic information" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="B3JWn-OloWJ46cPNT5hJ-1">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="1120" y="840" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="B3JWn-OloWJ46cPNT5hJ-2" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.665;exitY=0.987;exitDx=0;exitDy=0;exitPerimeter=0;" target="B3JWn-OloWJ46cPNT5hJ-1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="880" y="820" />
+              <mxPoint x="1040" y="820" />
+              <mxPoint x="1040" y="900" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-13" connectable="0" parent="B3JWn-OloWJ46cPNT5hJ-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="route_geometry" vertex="1">
+          <mxGeometry relative="1" x="-0.6179" y="1" as="geometry">
+            <mxPoint x="30" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Live Traffic data pipeline" c4Type="Software System" c4Description="Collect and stream live traffic data" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="B3JWn-OloWJ46cPNT5hJ-5">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#1061B0;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="1800" y="520" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="Stream live traffic data" c4Type="Container" c4Technology="e.g. Kafka" c4Description="Description of message bus type container role/responsibility." label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="B3JWn-OloWJ46cPNT5hJ-7">
+          <mxCell parent="1" style="shape=cylinder3;size=15;direction=south;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;" vertex="1">
+            <mxGeometry height="120" width="240" x="1440" y="720" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="B3JWn-OloWJ46cPNT5hJ-8" edge="1" parent="1" source="B3JWn-OloWJ46cPNT5hJ-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="B3JWn-OloWJ46cPNT5hJ-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Historic Traffic data pipeline" c4Type="Software System" c4Description="Collect and stream live traffic data" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="B3JWn-OloWJ46cPNT5hJ-11">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#1061B0;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="1800" y="680" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="Hist traffic DB" c4Type="Container" c4Technology="e.g. Redis" c4Description="Store Hist traffic data in between of regular (weekly) updates" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="B3JWn-OloWJ46cPNT5hJ-12">
+          <mxCell parent="1" style="shape=cylinder3;size=15;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;" vertex="1">
+            <mxGeometry height="120" width="240" x="1440" y="880" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="B3JWn-OloWJ46cPNT5hJ-13" edge="1" parent="1" source="B3JWn-OloWJ46cPNT5hJ-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="B3JWn-OloWJ46cPNT5hJ-12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1750" y="740" />
+              <mxPoint x="1750" y="940" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="B3JWn-OloWJ46cPNT5hJ-16" edge="1" parent="1" source="B3JWn-OloWJ46cPNT5hJ-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="B3JWn-OloWJ46cPNT5hJ-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1400" y="900" />
+              <mxPoint x="1400" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="B3JWn-OloWJ46cPNT5hJ-17" edge="1" parent="1" source="B3JWn-OloWJ46cPNT5hJ-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="B3JWn-OloWJ46cPNT5hJ-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Logging" c4Type="Container" c4Technology="like Observe" c4Description="Support cross-service logging" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="heakRu8YePE_Uu0sDrie-1">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="840" y="1280" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="Maps data pipeline" c4Type="Software System" c4Description="Collect and process maps data" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="heakRu8YePE_Uu0sDrie-2">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#1061B0;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="1810" y="910" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="Metrics and alerts" c4Type="Container" c4Technology="like CloudWatch" c4Description="Support cross-service metrics and alerts" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="heakRu8YePE_Uu0sDrie-4">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="1120" y="1280" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="Long term API calls logs DB" c4Type="Container" c4Technology="e.g. S3" c4Description="Store user API calls for legal and compliance purposes" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="heakRu8YePE_Uu0sDrie-5">
+          <mxCell parent="1" style="shape=cylinder3;size=15;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;" vertex="1">
+            <mxGeometry height="120" width="240" x="1480" y="1280" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="heakRu8YePE_Uu0sDrie-6" edge="1" parent="1" source="heakRu8YePE_Uu0sDrie-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="heakRu8YePE_Uu0sDrie-5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="1430" />
+              <mxPoint x="1600" y="1430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="System name" c4Type="SystemScopeBoundary" c4Application="Software System" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;&lt;div style=&quot;text-align: left&quot;&gt;%c4Name%&lt;/div&gt;&lt;/b&gt;&lt;/font&gt;&lt;div style=&quot;text-align: left&quot;&gt;[%c4Application%]&lt;/div&gt;" id="C7usaDHyL-Ghf-tw2xAv-2">
+          <mxCell parent="1" style="rounded=1;fontSize=11;whiteSpace=wrap;html=1;dashed=1;arcSize=20;fillColor=none;strokeColor=#666666;fontColor=#333333;labelBackgroundColor=none;align=left;verticalAlign=bottom;labelBorderColor=none;spacingTop=0;spacing=10;dashPattern=8 4;metaEdit=1;rotatable=0;perimeter=rectanglePerimeter;noLabel=0;labelPadding=0;allowArrows=0;connectable=0;expand=0;recursiveResize=0;editable=1;pointerEvents=0;absoluteArcSize=1;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="100.22" width="380" x="680" y="1539.78" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-5" edge="1" parent="1" source="eKL9L_K9YxaZB4pIcDvj-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="929.9999999999998" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-6" connectable="0" parent="eKL9L_K9YxaZB4pIcDvj-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="2. point A, B, &lt;br&gt;configure API token, transportation_mode" vertex="1">
+          <mxGeometry relative="1" x="-0.4275" y="-5" as="geometry">
+            <mxPoint x="65" y="20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Bob" c4Type="Mobile user" c4Description="Demands the route from mobile app" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="eKL9L_K9YxaZB4pIcDvj-1">
+          <mxCell parent="1" style="html=1;fontSize=11;dashed=0;whiteSpace=wrap;fillColor=#083F75;strokeColor=#06315C;fontColor=#ffffff;shape=mxgraph.c4.person2;align=center;metaEdit=1;points=[[0.5,0,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0]];resizable=0;" vertex="1">
+            <mxGeometry height="180" width="200" x="80" y="900" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="e.g. Android app &quot;Navigator&quot;" c4Type="" c4Technology="e.g. Kotlin" c4Description="Supports routing experience" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="eKL9L_K9YxaZB4pIcDvj-2">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="360" y="870" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-3" edge="1" parent="1" source="eKL9L_K9YxaZB4pIcDvj-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;entryPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-4" connectable="0" parent="eKL9L_K9YxaZB4pIcDvj-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1. get API token" vertex="1">
+          <mxGeometry relative="1" x="0.1584" as="geometry">
+            <mxPoint x="-1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-7" edge="1" parent="1" source="eKL9L_K9YxaZB4pIcDvj-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="900" />
+              <mxPoint x="630" y="420" />
+              <mxPoint x="160" y="420" />
+            </Array>
+            <mxPoint x="160" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-8" edge="1" parent="1" source="eKL9L_K9YxaZB4pIcDvj-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.453;entryY=1.028;entryDx=0;entryDy=0;entryPerimeter=0;" target="VaaFIBiF5nRZA_HHAroO-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Routes geometries DB" c4Type="Container" c4Technology="e.g. Redis" c4Description="Store route geometries" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="eKL9L_K9YxaZB4pIcDvj-10">
+          <mxCell parent="1" style="shape=cylinder3;size=15;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;" vertex="1">
+            <mxGeometry height="120" width="240" x="1020" y="640" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="eKL9L_K9YxaZB4pIcDvj-11" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="eKL9L_K9YxaZB4pIcDvj-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Maps data storage" c4Type="Container" c4Technology="e.g. S3" c4Description="Store maps data" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="VDKGeBmURnPjX-wpf9g6-1">
+          <mxCell parent="1" style="shape=cylinder3;size=15;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;" vertex="1">
+            <mxGeometry height="120" width="240" x="1810" y="1310" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="VDKGeBmURnPjX-wpf9g6-3" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="1030" />
+              <mxPoint x="1670" y="1030" />
+              <mxPoint x="1670" y="1250" />
+              <mxPoint x="1890" y="1250" />
+              <mxPoint x="1890" y="1310" />
+            </Array>
+            <mxPoint x="1890" y="1310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="CK_qePAu05A2WwPhwmfs-2" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="780" y="820" />
+              <mxPoint x="710" y="820" />
+              <mxPoint x="710" y="1050" />
+              <mxPoint x="1580" y="1050" />
+              <mxPoint x="1580" y="1260" />
+              <mxPoint x="1865" y="1260" />
+            </Array>
+            <mxPoint x="1865" y="1310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hGe_AvNZXgJZXRGkoxjJ-1" parent="1" style="text;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;&quot;&gt;3. GET /route/a,b,auto&lt;/span&gt;&lt;br style=&quot;forced-color-adjust: none; color: rgb(0, 0, 0); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;&quot;&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;&quot;&gt;4. GET /route_refresh/route_id&lt;/span&gt;&lt;br style=&quot;forced-color-adjust: none; color: rgb(0, 0, 0); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;&quot;&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;&quot;&gt;5. GET /tiles/geocode&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="180" x="640" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="DWqx4CWXiey_Oy0d5J-y-1" edge="1" parent="1" source="VaaFIBiF5nRZA_HHAroO-24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1040" y="920" />
+              <mxPoint x="1040" y="921" />
+            </Array>
+            <mxPoint x="1120" y="921" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="System name" c4Type="SystemScopeBoundary" c4Application="Software System" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;&lt;div style=&quot;text-align: left&quot;&gt;%c4Name%&lt;/div&gt;&lt;/b&gt;&lt;/font&gt;&lt;div style=&quot;text-align: left&quot;&gt;[%c4Application%]&lt;/div&gt;" id="DWqx4CWXiey_Oy0d5J-y-10">
+          <mxCell parent="1" style="rounded=1;fontSize=11;whiteSpace=wrap;html=1;dashed=1;arcSize=20;fillColor=none;strokeColor=#666666;fontColor=#333333;labelBackgroundColor=none;align=left;verticalAlign=bottom;labelBorderColor=none;spacingTop=0;spacing=10;dashPattern=8 4;metaEdit=1;rotatable=0;perimeter=rectanglePerimeter;noLabel=0;labelPadding=0;allowArrows=0;connectable=0;expand=0;recursiveResize=0;editable=1;pointerEvents=0;absoluteArcSize=1;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="1040" width="380" x="1790" y="450" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: Aviasales API
+  description: API for searching flight routes
+  version: 1.0.0
+
+servers:
+  - url: https://api.aviasales.com/v1
+
+paths:
+  /flights_available:
+    get:
+      summary: Get available flights
+      description: Retrieve a list of available flights between two airports
+      operationId: getFlightsAvailable
+      parameters:
+        - name: airport_A
+          in: query
+          description: Departure airport code
+          required: true
+          schema:
+            type: string
+            example: "JFK"
+        - name: airport_B
+          in: query
+          description: Arrival airport code
+          required: true
+          schema:
+            type: string
+            example: "LAX"
+        - name: preferences
+          in: query
+          description: User preferences as bitmap
+          required: false
+          schema:
+            type: integer
+            format: int32
+            example: 5
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  routes:
+                    type: array
+                    description: List of available routes
+                    items:
+                      type: object
+                      properties:
+                        flight_id:
+                          type: string
+                          description: Unique identifier for the flight
+                          example: "FL12345"
+                        time_in_transit:
+                          type: string
+                          description: Total travel time
+                          example: "5h 30m"
+                        cost:
+                          type: number
+                          format: float
+                          description: Total cost of the route
+                          example: 299.99
+
+  /buy_ticket:
+    post:
+      summary: Buy a ticket
+      description: Purchase a ticket for a specific flight
+      operationId: buyTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - flight_id
+              properties:
+                flight_id:
+                  type: string
+                  description: Unique identifier for the flight
+                  example: "FL12345"
+      responses:
+        '200':
+          description: Successful purchase
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ticket_id:
+                    type: string
+                    description: Unique identifier for the purchased ticket
+                    example: "TKT98765"
+                  flight_id:
+                    type: string
+                    description: Unique identifier for the flight
+                    example: "FL12345"
+                  status:
+                    type: string
+                    description: Status of the purchase
+                    example: "confirmed"
+        '404':
+          description: Flight not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                    example: "Flight not found"
+                  flight_id:
+                    type: string
+                    description: The requested flight identifier
+                    example: "FL12345"
+        '409':
+          description: No seats available
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+                

@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: Route API
+  description: API for route planning and traffic data
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com/v1
+
+paths:
+  /route:
+    get:
+      summary: Get routes between points
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+          example: 52.5200
+        - name: long
+          in: query
+          required: true
+          schema:
+            type: number
+            format: double
+          example: 13.4050
+        - name: transportation_mode
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [car, bike, walk]
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                minItems: 0
+                maxItems: 3
+                items:
+                  type: object
+                  properties:
+                    route_id:
+                      type: integer
+                      example: "123"
+                    route_geometry:
+                      $ref: '#/components/schemas/GeoJsonLineString'
+
+  /route_refresh:
+    get:
+      summary: Get traffic data for a route
+      parameters:
+        - name: route_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: "123"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrafficGeoJson'
+
+  /route_tiles:
+    get:
+      summary: Get route tile data
+      parameters:
+        - name: geocode
+          in: query
+          required: true
+          schema:
+            type: string
+          example: "u33dc"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  route_data:
+                    type: string
+
+components:
+  schemas:
+    GeoJsonLineString:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [LineString]
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+            minItems: 2
+            maxItems: 2
+      example:
+        type: "LineString"
+        coordinates: [[13.4050, 52.5200], [13.4100, 52.5250]]
+
+    TrafficGeoJson:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [FeatureCollection]
+        features:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [Feature]
+              geometry:
+                $ref: '#/components/schemas/GeoJsonLineString'
+              properties:
+                type: object
+                properties:
+                  traffic_level:
+                    type: string
+                    enum: [low, moderate, heavy, blocked]
+                  speed_kmh:
+                    type: number

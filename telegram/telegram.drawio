@@ -1,0 +1,277 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 YaBrowser/25.10.0.0 Safari/537.36" version="29.2.7" pages="3">
+  <diagram name="inputs" id="wpIUzbo6r-sIQAHDCWTu">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="3300" pageHeight="4681" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="nxTLHDk6aSGGEFxdDg84-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Функциональные требования&lt;/h1&gt;&lt;p&gt;iOS only app&lt;br&gt;Пользователь может подписываться на каналы, &lt;br&gt;получать уведомления о новых сообщениях в них,&lt;br&gt;читать сообщения,&lt;br&gt;ставить реакции,&lt;br&gt;комментировать сообщения в каналах&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Вне скоупа:&lt;br&gt;- личная переписка&lt;br&gt;- создание каналов&lt;br&gt;- регистрация пользователей&lt;br&gt;&lt;br&gt;&lt;/p&gt;&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Нефункциональные требования&lt;/h1&gt;&lt;p&gt;гео- зональность&lt;br&gt;DAU 20M&lt;br&gt;среднее время активности в день - 1час&lt;/p&gt;" vertex="1">
+          <mxGeometry height="350" width="490" x="120" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="kw2bTzavLKChVHWg2HY_-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;RPS / Throughput&lt;/h1&gt;&lt;p&gt;RPS read: focus on read_messages&lt;/p&gt;&lt;p&gt;RPS read = 20М DAU *&lt;br&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;* 1/24 (ср время активности)&lt;br&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;* 1/60 (читаем раз в минуту) = 14k rps&lt;br&gt;Throughput on read:&lt;br&gt;1msg at get_msgs_from_channel ~ 10 messages, 100 symbols each ~ 10*100*2 = 2k&lt;br&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;RPS read * 2k = 28MB/s&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;RPS write: focus on comment_channel&lt;/p&gt;&lt;p&gt;RPS write =&amp;nbsp;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;20М DAU *&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255)); white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;* 1/24 (ср время активности)&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255)); white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;* 1/3600 (пишем комментарии раз в час) = 250 rps&lt;br&gt;&lt;/span&gt;Throughput on write:&lt;br&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;way below&lt;br&gt;&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="350" width="490" x="650" y="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="1nNBrhia5b-J81iG-kPl" name="API">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="3300" pageHeight="4681" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="r2Ouaar2ckKFLI6Ls0Fq-1" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;API Spec&lt;/h1&gt;&lt;p&gt;openapi: 3.0.0&lt;/p&gt;&lt;p&gt;info:&lt;/p&gt;&lt;p&gt;&amp;nbsp; title: Channel Management API&lt;/p&gt;&lt;p&gt;&amp;nbsp; version: 1.0.0&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;paths:&lt;/p&gt;&lt;p&gt;&amp;nbsp; /discover_channels:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; get:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; summary: Get list of available channels to discover&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; description: Returns an array of channel IDs available for discovery&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; responses:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &#39;200&#39;:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Successfully retrieved list of channels&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; content:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; application/json:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; schema:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: array&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; items:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: object&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; properties:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; id:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: string&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; format: uuid&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Unique identifier of the channel&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&amp;nbsp; /subscribe_to_channel:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; put:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; summary: Subscribe user to a channel&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; description: Subscribes the current user to the specified channel&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; parameters:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; - name: user_id&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; in: query&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; required: true&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; schema:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: string&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; format: uuid&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Unique identifier of the current user&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; - name: channel_id&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; in: query&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; required: true&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; schema:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: string&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; format: uuid&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Unique identifier of the channel to subscribe to&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; responses:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &#39;200&#39;:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Successfully subscribed to the channel&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; content:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; application/json:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; schema:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: object&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; properties:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; status:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: string&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; example: &quot;success&quot;&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Subscription status&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&amp;nbsp; /unsubscribe_from_channel:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; put:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; summary: Unsubscribe user from a channel&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; description: Unsubscribes the current user from the specified channel&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; parameters:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; - name: user_id&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; in: query&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; required: true&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; schema:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: string&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; format: uuid&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Unique identifier of the current user&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; - name: channel_id&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; in: query&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; required: true&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; schema:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: string&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; format: uuid&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Unique identifier of the channel to unsubscribe from&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; responses:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &#39;200&#39;:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Successfully unsubscribed from the channel&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; content:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; application/json:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; schema:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: object&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; properties:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; status:&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; type: string&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; example: &quot;success&quot;&lt;/p&gt;&lt;p&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; description: Unsubscription status&lt;/p&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="910" width="910" x="80" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="fiBgUArV1Q07dQsRIX-i-1" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/png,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;" value="" vertex="1">
+          <mxGeometry height="186" width="393" x="440" y="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="m8CfXKh16YypVJY4yryE" name="system design">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="3300" pageHeight="4681" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object placeholders="1" c4Name="Alice" c4Type="Person" c4Description="Telegram end-user" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="sLD4zAAWbE8UlUaPUeM8-2">
+          <mxCell parent="1" style="html=1;fontSize=11;dashed=0;whiteSpace=wrap;fillColor=#083F75;strokeColor=#06315C;fontColor=#ffffff;shape=mxgraph.c4.person2;align=center;metaEdit=1;points=[[0.5,0,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0]];resizable=0;" vertex="1">
+            <mxGeometry height="180" width="200" x="80" y="250" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="System name" c4Type="SystemScopeBoundary" c4Application="Software System" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;&lt;div style=&quot;text-align: left&quot;&gt;%c4Name%&lt;/div&gt;&lt;/b&gt;&lt;/font&gt;&lt;div style=&quot;text-align: left&quot;&gt;[%c4Application%]&lt;/div&gt;" id="sLD4zAAWbE8UlUaPUeM8-3">
+          <mxCell parent="1" style="rounded=1;fontSize=11;whiteSpace=wrap;html=1;dashed=1;arcSize=20;fillColor=none;strokeColor=#666666;fontColor=#333333;labelBackgroundColor=none;align=left;verticalAlign=bottom;labelBorderColor=none;spacingTop=0;spacing=10;dashPattern=8 4;metaEdit=1;rotatable=0;perimeter=rectanglePerimeter;noLabel=0;labelPadding=0;allowArrows=0;connectable=0;expand=0;recursiveResize=0;editable=1;pointerEvents=0;absoluteArcSize=1;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="620" width="1570" x="370" y="320" as="geometry" />
+          </mxCell>
+        </object>
+        <object placeholders="1" c4Name="iOS App" c4Type="e.g. Swift" c4Description="Supports channel management" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="sLD4zAAWbE8UlUaPUeM8-4">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#1061B0;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="400" y="80" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="sLD4zAAWbE8UlUaPUeM8-5" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Load Balancer" c4Type="e.g. Nginx" c4Description="Balances the load" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="sLD4zAAWbE8UlUaPUeM8-6">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="400" y="360" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-12" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="S9hBSCatevx9VMDSpUsk-11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="API Gateway" c4Type="e.g. tbd" c4Description="Route requests to the services,&#xa;b-logic validate, etc" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="sLD4zAAWbE8UlUaPUeM8-7">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="400" y="520" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-4" edge="1" parent="1" source="ES6n-vFwmUhq5n0uTgRH-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1550" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-5" connectable="0" parent="S9hBSCatevx9VMDSpUsk-4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Query content forr channel-X/" vertex="1">
+          <mxGeometry relative="1" x="-0.3489" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-6" edge="1" parent="1" source="ES6n-vFwmUhq5n0uTgRH-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1590" y="600" />
+            </Array>
+            <mxPoint x="1590" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-7" connectable="0" parent="S9hBSCatevx9VMDSpUsk-6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="create content" vertex="1">
+          <mxGeometry relative="1" x="0.4068" as="geometry">
+            <mxPoint x="-38" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Channels Service" c4Type="e.g. tbd" c4Description="Supports channels posts, retrieving msgs from channel for user-x" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="ES6n-vFwmUhq5n0uTgRH-8">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="960" y="520" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="vaUscCbwnjukMNp31iyV-1" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="vaUscCbwnjukMNp31iyV-2" connectable="0" parent="vaUscCbwnjukMNp31iyV-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1. discover_channels" vertex="1">
+          <mxGeometry relative="1" x="0.1844" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaUscCbwnjukMNp31iyV-3" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="vaUscCbwnjukMNp31iyV-4" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="ES6n-vFwmUhq5n0uTgRH-8">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Users DB" c4Type="Container" c4Technology="TBD" c4Description="Support users lifecycle" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="BPcyyAN7EEnNVRPesdyh-1">
+          <mxCell parent="1" style="shape=cylinder3;size=15;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;fillColor=#6C6477;" vertex="1">
+            <mxGeometry height="120" width="240" x="1730" y="130" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="BPcyyAN7EEnNVRPesdyh-2" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.375;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.375;exitY=0.979;exitDx=0;exitDy=0;exitPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="BPcyyAN7EEnNVRPesdyh-3" connectable="0" parent="BPcyyAN7EEnNVRPesdyh-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="2/3.. un/subscribe to channel" vertex="1">
+          <mxGeometry relative="1" x="-0.0276" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Container name" c4Type="Container" c4Technology="e.g. Apache Kafka, etc." c4Description="Description of message bus type container role/responsibility." label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="BPcyyAN7EEnNVRPesdyh-4">
+          <mxCell parent="1" style="shape=cylinder3;size=15;direction=south;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;fillColor=#6C6477;" vertex="1">
+            <mxGeometry height="120" width="240" x="1440" y="130" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="BPcyyAN7EEnNVRPesdyh-5" edge="1" parent="1" source="BPcyyAN7EEnNVRPesdyh-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.25;entryDx=0;entryDy=0;entryPerimeter=0;" target="S9hBSCatevx9VMDSpUsk-11">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="190" />
+              <mxPoint x="770" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BPcyyAN7EEnNVRPesdyh-6" connectable="0" parent="BPcyyAN7EEnNVRPesdyh-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="user-deactivation" vertex="1">
+          <mxGeometry relative="1" x="-0.2377" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="Channel Admin" c4Type="Person" c4Description="Can create channels, and post content there" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="saPZW595G-CCEWg8Tgo2-3">
+          <mxCell parent="1" style="html=1;fontSize=11;dashed=0;whiteSpace=wrap;fillColor=#6C6477;strokeColor=#4D4D4D;fontColor=#ffffff;shape=mxgraph.c4.person2;align=center;metaEdit=1;points=[[0.5,0,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0]];resizable=0;" vertex="1">
+            <mxGeometry height="180" width="200" x="80" y="-40" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="saPZW595G-CCEWg8Tgo2-4" edge="1" parent="1" source="saPZW595G-CCEWg8Tgo2-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Channels Content DB" c4Type="Container" c4Technology="NoSQL like MongoDB" c4Description="Stores content per channel" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="S9hBSCatevx9VMDSpUsk-1">
+          <mxCell parent="1" style="shape=cylinder3;size=15;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;" vertex="1">
+            <mxGeometry height="120" width="240" x="1430" y="360" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="Channels:&lt;br&gt;- channel_id&lt;br&gt;- message_id&lt;br&gt;- message_published_timestamp&lt;br&gt;- message_content_text&lt;br&gt;- message_content_MIME&lt;br&gt;- comment_id&lt;br&gt;- comment_msg&lt;br&gt;- last_msg_read" vertex="1">
+          <mxGeometry height="130" width="190" x="1690" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-3" edge="1" parent="1" source="BPcyyAN7EEnNVRPesdyh-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="BPcyyAN7EEnNVRPesdyh-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Users DB" c4Type="Container" c4Technology="PgSQL" c4Description="Support users lifecycle" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%:&amp;nbsp;%c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="S9hBSCatevx9VMDSpUsk-8">
+          <mxCell parent="1" style="shape=cylinder3;size=15;whiteSpace=wrap;html=1;boundedLbl=1;rounded=0;labelBackgroundColor=none;fillColor=#23A2D9;fontSize=12;fontColor=#ffffff;align=center;strokeColor=#0E7DAD;metaEdit=1;points=[[0.5,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.5,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];resizable=0;" vertex="1">
+            <mxGeometry height="120" width="240" x="960" y="690" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="Users:&lt;br&gt;- user_id&lt;br&gt;- channels_suscribed: [&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;channel_id&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;msgs_unread&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;]&lt;br&gt;- last_logon" vertex="1">
+          <mxGeometry height="110" width="160" x="1210" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-10" edge="1" parent="1" source="ES6n-vFwmUhq5n0uTgRH-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="S9hBSCatevx9VMDSpUsk-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-17" edge="1" parent="1" source="S9hBSCatevx9VMDSpUsk-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="960" y="740" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-18" connectable="0" parent="S9hBSCatevx9VMDSpUsk-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="cleanup content for deactivated users" vertex="1">
+          <mxGeometry relative="1" x="0.2332" y="2" as="geometry">
+            <mxPoint x="-37" y="2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <object placeholders="1" c4Name="User Management Service" c4Type="e.g. tbd" c4Description="Validates user status, cleanup the content for deactivated users" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#cccccc&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="S9hBSCatevx9VMDSpUsk-11">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0D5091;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="400" y="680" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-15" edge="1" parent="1" source="S9hBSCatevx9VMDSpUsk-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.61;entryY=0.999;entryDx=0;entryDy=0;entryPerimeter=0;" target="BPcyyAN7EEnNVRPesdyh-1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="890" />
+              <mxPoint x="1876" y="890" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-16" connectable="0" parent="S9hBSCatevx9VMDSpUsk-15" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Check User status" vertex="1">
+          <mxGeometry relative="1" x="-0.2173" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-20" edge="1" parent="1" source="S9hBSCatevx9VMDSpUsk-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="S9hBSCatevx9VMDSpUsk-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object placeholders="1" c4Name="Unread msgs checker" c4Type="Container" c4Technology="e.g. Lambda, called with 1 min timeout" c4Description="Checks the unread msgs number for all active users at all the subscribed channels" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;%c4Name%&lt;/b&gt;&lt;/font&gt;&lt;div&gt;[%c4Type%: %c4Technology%]&lt;/div&gt;&lt;br&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px&quot;&gt;&lt;font color=&quot;#E6E6E6&quot;&gt;%c4Description%&lt;/font&gt;&lt;/div&gt;" id="S9hBSCatevx9VMDSpUsk-19">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;labelBackgroundColor=none;fillColor=#23A2D9;fontColor=#ffffff;align=center;arcSize=10;strokeColor=#0E7DAD;metaEdit=1;resizable=0;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
+            <mxGeometry height="120" width="240" x="1430" y="690" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-21" edge="1" parent="1" source="S9hBSCatevx9VMDSpUsk-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.812;entryY=0.996;entryDx=0;entryDy=0;entryPerimeter=0;" target="S9hBSCatevx9VMDSpUsk-1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1625" y="640" />
+              <mxPoint x="1625" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-22" edge="1" parent="1" source="S9hBSCatevx9VMDSpUsk-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;entryPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1490" y="500" />
+              <mxPoint x="810" y="500" />
+              <mxPoint x="810" y="550" />
+            </Array>
+            <mxPoint x="990" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-23" connectable="0" parent="S9hBSCatevx9VMDSpUsk-22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;span style=&quot;font-size: 12px; text-align: left; text-wrap-mode: wrap; background-color: rgb(236, 236, 236);&quot;&gt;unread_msg_in_subscribed_channels&lt;/span&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.389" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-24" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.592;entryY=1.004;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.592;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-25" edge="1" parent="1" source="sLD4zAAWbE8UlUaPUeM8-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="S9hBSCatevx9VMDSpUsk-26" connectable="0" parent="S9hBSCatevx9VMDSpUsk-25" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;span style=&quot;font-size: 12px; text-align: left; text-wrap-mode: wrap; background-color: rgb(236, 236, 236);&quot;&gt;4. unread_msg_in_subscribed_channels&lt;/span&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.3844" y="-2" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="atvIHiASZNJFedAmbbHn-1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.592;entryY=0.012;entryDx=0;entryDy=0;entryPerimeter=0;" target="sLD4zAAWbE8UlUaPUeM8-6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="542" y="203" as="sourcePoint" />
+            <mxPoint x="500" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="atvIHiASZNJFedAmbbHn-2" connectable="0" parent="atvIHiASZNJFedAmbbHn-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="5. comment_channel" vertex="1">
+          <mxGeometry relative="1" x="-0.0276" y="2" as="geometry">
+            <mxPoint x="46" y="29" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF7GYonbgSR2WtZPyr6j-1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.592;entryY=0.012;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="570" y="202" as="sourcePoint" />
+            <mxPoint x="570" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF7GYonbgSR2WtZPyr6j-2" connectable="0" parent="mF7GYonbgSR2WtZPyr6j-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="5. comment_channel" vertex="1">
+          <mxGeometry relative="1" x="-0.0276" y="2" as="geometry">
+            <mxPoint x="46" y="29" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mF7GYonbgSR2WtZPyr6j-3" connectable="0" parent="mF7GYonbgSR2WtZPyr6j-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="6. get_msgs_from_channel" vertex="1">
+          <mxGeometry relative="1" x="-0.2773" y="6" as="geometry">
+            <mxPoint x="44" y="71" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WdsMyIdaaH7dXx-1iBSm-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="In mem DB:&lt;br&gt;- user_id&lt;br&gt;- channel_id&lt;br&gt;- msgs_unread_cnt" vertex="1">
+          <mxGeometry height="130" width="190" x="1680" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="WdsMyIdaaH7dXx-1iBSm-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="Rate-limiting" vertex="1">
+          <mxGeometry height="130" width="190" x="650" y="560" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

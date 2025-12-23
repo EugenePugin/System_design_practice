@@ -1,0 +1,189 @@
+openapi: 3.0.3
+info:
+  title: Articles and Comments API
+  description: API for managing articles and comments
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com/v1
+    description: Production server
+
+paths:
+  # ============================================
+  # ARTICLES ENDPOINTS
+  # ============================================
+  /articles/:
+    get:
+      summary: Get list of articles
+      description: Retrieves a paginated list of articles
+      operationId: getArticles
+      tags:
+        - Articles
+      parameters:
+        - name: offset
+          in: query
+          description: Number of items to skip for pagination
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+            example: 10
+      responses:
+        '200':
+          description: Successful response with list of articles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticlesResponse'
+              example:
+                landing_page_hlink: "https://www.example.com/blog"
+                articles:
+                  - article_id: 1
+                    article_header: "Introduction to OpenAPI"
+                    article_hlink: "/articles/1"
+                  - article_id: 2
+                    article_header: "REST API Best Practices"
+                    article_hlink: "/articles/2"
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+
+  # ============================================
+  # COMMENTS ENDPOINTS
+  # ============================================
+  /comment:
+    put:
+      summary: Create or update a comment
+      description: Adds a new comment to an article
+      operationId: putComment
+      tags:
+        - Comments
+      parameters:
+        - name: user_id
+          in: query
+          description: ID of the user creating the comment
+          required: true
+          schema:
+            type: integer
+            example: 123
+        - name: article_id
+          in: query
+          description: ID of the article being commented on
+          required: true
+          schema:
+            type: integer
+            example: 456
+        - name: text
+          in: query
+          description: Comment text content
+          required: true
+          schema:
+            type: string
+            maxLength: 1000
+            example: "Great article!"
+        - name: emoji
+          in: query
+          description: Emoji reaction
+          required: false
+          schema:
+            type: string
+            example: "👍"
+      responses:
+        '200':
+          description: Comment successfully created/updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '400':
+          description: Bad request - invalid parameters
+        '401':
+          description: Unauthorized
+        '404':
+          description: Article or user not found
+        '500':
+          description: Internal server error
+
+    delete:
+      summary: Delete a comment
+      description: Removes a comment by its ID
+      operationId: deleteComment
+      tags:
+        - Comments
+      parameters:
+        - name: comment_id
+          in: query
+          description: ID of the comment to delete
+          required: true
+          schema:
+            type: integer
+            example: 789
+      responses:
+        '200':
+          description: Comment successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '404':
+          description: Comment not found
+        '500':
+          description: Internal server error
+
+# ============================================
+# COMPONENTS
+# ============================================
+components:
+  schemas:
+    ArticlesResponse:
+      type: object
+      required:
+        - landing_page_hlink
+        - articles
+      properties:
+        landing_page_hlink:
+          type: string
+          format: uri
+          description: URL to the main articles landing page on the public website
+          example: "https://www.example.com/blog"
+        articles:
+          type: array
+          description: List of articles
+          items:
+            $ref: '#/components/schemas/ArticleListItem'
+
+    ArticleListItem:
+      type: object
+      required:
+        - article_id
+        - article_header
+        - article_hlink
+      properties:
+        article_id:
+          type: integer
+          description: Unique identifier for the article
+          example: 1
+        article_header:
+          type: string
+          description: Title/header of the article
+          example: "Introduction to OpenAPI"
+        article_hlink:
+          type: string
+          description: Hyperlink to the full article
+          example: "/articles/1"
+
+    SuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        message:
+          type: string
+          example: "Operation completed successfully"
